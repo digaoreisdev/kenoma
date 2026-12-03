@@ -238,7 +238,7 @@ func _calibrar_pivo_e_tamanho_3d(sp: AnimatedSprite3D, is_boss: bool) -> void:
 	if sp.sprite_frames != null and sp.sprite_frames.has_animation(sp.animation):
 		tex = sp.sprite_frames.get_frame_texture(sp.animation, 0)
 	var h_corpo: float = 231.0 if is_boss else 210.0
-	var img: Image = tex.get_image() if tex != null else null
+	var img: Image = _extrair_img_segura(tex)
 	if img != null and not img.is_empty():
 		var rect: Rect2i = img.get_used_rect()
 		h_corpo = maxf(float(rect.size.y), 32.0)
@@ -256,11 +256,30 @@ func _ajustar_offset_anim_3d(sp: AnimatedSprite3D) -> void:
 		return
 	var w_tex: float = float(tex.get_width())
 	var h_tex: float = float(tex.get_height())
-	var img: Image = tex.get_image()
+	var img: Image = _extrair_img_segura(tex)
 	var pad_base: float = 0.0
 	if img != null and not img.is_empty():
 		pad_base = h_tex - float(img.get_used_rect().end.y)
 	sp.offset = Vector2(-w_tex * 0.5, -pad_base)
+
+
+func _extrair_img_segura(tex: Texture2D) -> Image:
+	if tex == null:
+		return null
+	if tex is AtlasTexture:
+		var at: AtlasTexture = tex as AtlasTexture
+		if at.atlas == null:
+			return null
+		var base_img: Image = at.atlas.get_image()
+		if base_img == null or base_img.is_empty():
+			return null
+		if base_img.is_compressed():
+			base_img.decompress()
+		return base_img.get_region(Rect2i(at.region))
+	var img: Image = tex.get_image()
+	if img != null and img.is_compressed():
+		img.decompress()
+	return img
 
 
 func _tocar_anim_3d(sp: AnimatedSprite3D, anim: String, em_loop: bool) -> float:

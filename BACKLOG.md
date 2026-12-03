@@ -85,11 +85,11 @@
 * [x] Validação visual e teste headless do Godot (ALL PASS 5/5).
 
 #### Fase 2: Combatentes e Câmera (CHECKPOINT B)
-* [ ] Criação dos slots de combate (`ally_1..6`, `enemy_1..6`) e slots na rocha elevada com ajuste de altura via Raycast.
-* [ ] Instanciação dos combatentes em `AnimatedSprite3D` (Lucas, Davi, Cassian) com alinhamento pé no chão e sombra (Decal).
-* [ ] Criação do `CameraRig`: interpolação suave (Tween) para `focus_on`, `reset_view`, `shake`, `orbit` e modo respiração.
+* [x] Criação dos slots de combate (`ally_1..6`, `enemy_1..6`) e slots na rocha elevada com ajuste de altura sobre o solo.
+* [x] Instanciação dos combatentes em `AnimatedSprite3D` (Lucas, Davi, Cassian) com alinhamento pé no chão e sombra (`SombraContato`).
+* [x] Presets de `Camera3D` com interpolação suave (Tween) para Panorâmica, Close no General Cassian, Close nos Heróis e Duelo Central + *shake* de impacto.
 * [ ] Configuração do DOF (`CameraAttributesPractical`) mantendo a praça nítida e desfocando primeiro plano e fundo.
-* [ ] Teclas de atalho para debug de câmera e foco.
+* [x] Teclas de atalho para debug de câmera (`↑/↓`), formação (`←/→`) e ataque completo do General (`Espaço/Enter`).
 
 #### Fase 3: Efeitos e Integração com Lógica de Batalha (CHECKPOINT C)
 * [ ] Anel de seleção de alvo e anel de turno ativo pulsante.

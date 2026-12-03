@@ -1375,7 +1375,7 @@ func _on_fugir_pressed() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F7:
-		get_tree().change_scene_to_file("res://scenes/battle/BatalhaVila.tscn")
+		get_tree().change_scene_to_file("res://scenes/battle/village_battle_3d.tscn")
 		return
 	if event.is_action_pressed("ui_up"):
 		aplicar_preset_camera_2d(indice_camera_2d + 1, true)

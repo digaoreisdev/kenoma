@@ -64,6 +64,7 @@ static func _run_group_c() -> bool:
 	p = p and test_battle_scene_3d_sprites_and_medieval_building()
 	p = p and test_batalha_vila_procedural()
 	p = p and test_terreno_batalha_faces_voltadas_para_cima()
+	p = p and test_village_battle_3d_combatants_and_cassian_choreography()
 	return p
 
 
@@ -1006,9 +1007,6 @@ static func test_arena_terrain_3d_altura_and_mundo_conversion() -> bool:
 
 
 static func test_battle_scene_3d_sprites_and_medieval_building() -> bool:
-	if not ResourceLoader.exists("res://assets/models/arena/patio_vila_baltazar.glb"):
-		print("       [AVISO] test_battle_scene_3d: pulado (recurso legado aguardando reconstrução)")
-		return true
 	var cena_res: PackedScene = load("res://scenes/battle/battle_scene_3d.tscn")
 	assert(cena_res != null, "battle_scene_3d.tscn deve existir")
 	var cena: BattleScene3D = cena_res.instantiate() as BattleScene3D
@@ -1074,6 +1072,36 @@ static func test_batalha_vila_procedural() -> bool:
 	assert(h_cassian >= 1.90 and h_cassian <= 2.05, "Cassian deve ter altura proporcional de chefe (~1.95m)")
 	assert(h_lucas >= 1.65 and h_lucas <= 1.78, "Lucas deve ter altura de ~1.72m")
 	assert(h_davi >= 1.60 and h_davi <= 1.75, "Davi deve ter altura de ~1.68m")
+	cena.free()
+	return true
+
+
+static func test_village_battle_3d_combatants_and_cassian_choreography() -> bool:
+	var cena_res: PackedScene = load("res://scenes/battle/village_battle_3d.tscn")
+	assert(cena_res != null, "village_battle_3d.tscn deve existir")
+	var cena: VillageBattle3D = cena_res.instantiate() as VillageBattle3D
+	assert(cena != null, "VillageBattle3D deve instanciar")
+	cena._ready()
+	assert(cena.sprite_lucas != null and cena.sprite_lucas.sprite_frames != null, "Lucas deve existir em VillageBattle3D com SpriteFrames")
+	assert(cena.sprite_davi != null and cena.sprite_davi.sprite_frames != null, "Davi deve existir em VillageBattle3D com SpriteFrames")
+	assert(cena.sprite_cassian != null and cena.sprite_cassian.sprite_frames != null, "General Cassian deve existir em VillageBattle3D com SpriteFrames")
+	assert(cena.sprite_cassian.position.x < 0.0, "General Cassian deve estar no lado esquerdo da praca")
+	assert(cena.sprite_lucas.position.x > 0.0 and cena.sprite_davi.position.x > 0.0, "Lucas e Davi devem estar no lado direito")
+	assert(cena.sprite_cassian.animation == "battle_idle Southeast_right", "General Cassian deve iniciar em battle_idle Southeast_right")
+	assert(cena.sprite_cassian.get_node_or_null("SombraContato") != null, "SombraContato deve existir sob o General Cassian")
+	cena.tocar_animacao_ancorada(cena.sprite_cassian, "longsword_atack Southeast_right", true)
+	assert(cena.sprite_cassian.animation == "longsword_atack Southeast_right", "Deve tocar corrida com espada Southeast")
+	assert(is_equal_approx(cena.sprite_cassian.offset.x, -128.0), "Offset horizontal de folha 256x256 deve ser -128")
+	var dur_esp: float = cena.tocar_animacao_ancorada(cena.sprite_cassian, "Logsword_atack_especial Southeast_right", false)
+	assert(cena.sprite_cassian.animation == "Logsword_atack_especial Southeast_right", "Deve tocar ataque especial no alvo")
+	assert(is_equal_approx(cena.sprite_cassian.offset.x, -256.0), "Offset horizontal de folha 512x512 deve reancorar para -256")
+	assert(dur_esp > 1.2, "Duracao do ataque especial de 16 frames deve ser integral (> 1.2s)")
+	cena.tocar_animacao_ancorada(cena.sprite_cassian, "longsword_atack Northwest_right", true)
+	assert(cena.sprite_cassian.animation == "longsword_atack Northwest_right", "Deve tocar corrida na direcao oposta Northwest")
+	cena.tocar_animacao_ancorada(cena.sprite_cassian, "battle_idle Southeast_right", true)
+	assert(cena.sprite_cassian.animation == "battle_idle Southeast_right", "Deve retornar para battle_idle Southeast_right")
+	cena.aplicar_formacao_3d(1, false)
+	assert(cena.sprite_davi.position.y >= 1.20, "Formacao 1 deve posicionar Davi sobre a rocha elevada")
 	cena.free()
 	return true
 

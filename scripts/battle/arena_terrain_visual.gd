@@ -75,6 +75,13 @@ func _criar_fallback_patio() -> MeshInstance3D:
 	cyl.top_radius = 12.0
 	cyl.bottom_radius = 12.0
 	cyl.height = 0.4
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.roughness = 0.9
+	mat.uv1_triplanar = true
+	mat.uv1_scale = Vector3(0.35, 0.35, 0.35)
+	if ResourceLoader.exists("res://assets/art/textures/terrain/cobblestone_01.png"):
+		mat.albedo_texture = load("res://assets/art/textures/terrain/cobblestone_01.png") as Texture2D
+	cyl.material = mat
 	mi.mesh = cyl
 	mi.position = Vector3(0.0, -0.2, 0.0)
 	return mi
