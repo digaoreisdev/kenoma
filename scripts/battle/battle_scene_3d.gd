@@ -161,7 +161,7 @@ func _instanciar_inimigos_3d() -> void:
 		container_inimigos = Node3D.new()
 		container_inimigos.name = "EnemyContainer3D"
 		add_child(container_inimigos)
-	var frames_cassian: SpriteFrames = load(CAMINHO_CASSIAN_FRAMES) as SpriteFrames
+	var frames_cassian: SpriteFrames = load(CAMINHO_CASSIAN_FRAMES) as SpriteFrames if ResourceLoader.exists(CAMINHO_CASSIAN_FRAMES) else null
 	var sp: AnimatedSprite3D = container_inimigos.get_node_or_null("general_cassian") as AnimatedSprite3D
 	if sp == null:
 		sp = _criar_combatente_sprite3d("general_cassian", frames_cassian, true)

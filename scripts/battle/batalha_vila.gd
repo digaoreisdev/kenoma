@@ -140,7 +140,7 @@ func _obter_ou_criar_sprite(pai: Node3D, nome_sp: String, caminho_frames: String
 		sp = AnimatedSprite3D.new()
 		sp.name = nome_sp
 		pai.add_child(sp)
-	var frames: SpriteFrames = load(caminho_frames) as SpriteFrames
+	var frames: SpriteFrames = load(caminho_frames) as SpriteFrames if ResourceLoader.exists(caminho_frames) else null
 	if frames != null:
 		sp.sprite_frames = frames
 	sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
