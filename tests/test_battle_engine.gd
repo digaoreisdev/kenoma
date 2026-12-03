@@ -404,6 +404,7 @@ static func test_general_cassian_resource_loading() -> bool:
 	assert(int(cassian_res.get("strength")) == 20, "Força must be 20")
 	assert(int(cassian_res.get("defense")) == 14, "Defesa must be 14")
 	assert(bool(cassian_res.get("is_boss")) == true, "Cassian must be marked as boss")
+	assert(cassian_res.get("sprite_frames") != null, "SpriteFrames must be attached to General Cassian")
 	return true
 
 
@@ -925,13 +926,24 @@ static func test_general_cassian_combat_frames_and_attack_selection() -> bool:
 	var cassian_res: Resource = load("res://resources/enemies/general_cassian.tres")
 	assert(cassian_res != null, "General Cassian resource must exist")
 	var frames: SpriteFrames = cassian_res.get("sprite_frames") as SpriteFrames
-	if frames != null:
-		assert(frames.has_animation("Attack Southeast_right") or frames.has_animation("Attack Right_right"), "Must possess directional sword attack")
-		var scene_res: PackedScene = load("res://scenes/battle/battle_scene.tscn")
-		var scene: BattleScene = scene_res.instantiate() as BattleScene
-		var atk_anim: String = scene._obter_nome_anim_ataque(frames, "general_cassian")
-		assert(atk_anim == "Attack Southeast_right" or atk_anim == "Attack Right_right", "Boss must select directional sword attack animation")
-		scene.free()
+	assert(frames != null, "General_Cassian_Battle_frames.tres must be assigned to General Cassian")
+	assert(frames.has_animation("battle_idle Southeast_right"), "Must possess Southeast battle idle")
+	assert(frames.has_animation("longsword_atack Southeast_right"), "Must possess forward sword run")
+	assert(frames.has_animation("Logsword_atack_especial Southeast_right"), "Must possess special attack at target")
+	assert(frames.has_animation("longsword_atack Northwest_right"), "Must possess opposite-direction retreat sword run")
+	var scene_res: PackedScene = load("res://scenes/battle/battle_scene.tscn")
+	var scene: BattleScene = scene_res.instantiate() as BattleScene
+	var sp_boss: AnimatedSprite2D = AnimatedSprite2D.new()
+	sp_boss.sprite_frames = frames
+	scene._tocar_idle_inimigo(sp_boss)
+	assert(sp_boss.animation == "battle_idle Southeast_right", "Boss idle on left side must be battle_idle Southeast_right")
+	assert(scene._obter_anim_corrida_ida_inimigo(frames) == "longsword_atack Southeast_right", "Boss forward dash must use longsword_atack Southeast_right")
+	assert(scene._obter_anim_especial_inimigo(frames, "general_cassian") == "Logsword_atack_especial Southeast_right", "Boss strike at target must use Logsword_atack_especial Southeast_right")
+	assert(scene._obter_anim_corrida_volta_inimigo(frames) == "longsword_atack Northwest_right", "Boss retreat must use longsword_atack Northwest_right")
+	scene._restaurar_idle(sp_boss, "general_cassian", false)
+	assert(sp_boss.animation == "battle_idle Southeast_right", "Boss must return to battle_idle Southeast_right after retreating")
+	sp_boss.free()
+	scene.free()
 	return true
 
 
@@ -1016,10 +1028,9 @@ static func test_battle_scene_3d_sprites_and_medieval_building() -> bool:
 	var sp_cassian: AnimatedSprite3D = cena.inimigos_sprites[0]
 	assert(sp_lucas.animation == "idle_down_left" or sp_lucas.animation == "idle_left", "Lucas deve usar sprite parado")
 	assert(sp_davi.animation == "Idle Southwest_right" or sp_davi.animation == "Idle Left_right", "Davi deve usar sprite parado")
-	if sp_cassian.sprite_frames != null:
-		assert(sp_cassian.animation == "iso_idle_southeast_right" or sp_cassian.animation == "iso_idle_right_right", "General Cassian deve usar sprite parado")
-		var anim_espada: String = cena._escolher_anim_ataque(sp_cassian.sprite_frames, "general_cassian")
-		assert(anim_espada == "Attack Southeast_right" or anim_espada == "Attack Right_right", "General Cassian deve usar ataque com espada")
+	assert(sp_cassian.animation == "battle_idle Southeast_right", "General Cassian deve usar battle_idle Southeast_right")
+	var anim_espada: String = cena._escolher_anim_ataque(sp_cassian.sprite_frames, "general_cassian")
+	assert(anim_espada == "Logsword_atack_especial Southeast_right", "General Cassian deve usar ataque especial no alvo")
 	cena._aplicar_preset_camera(0, false)
 	assert(cena.camera_3d != null, "Camera3D deve estar ativa")
 	cena._aplicar_preset_camera(1, false)
@@ -1055,9 +1066,10 @@ static func test_batalha_vila_procedural() -> bool:
 	assert(sp_lucas.position.x > 0.0, "Lucas deve estar no lado direito da praca")
 	assert(sp_davi.position.x > 0.0, "Davi deve estar no lado direito da praca")
 	assert(sp_cassian.position.x < 0.0, "General Cassian deve estar no lado esquerdo da praca")
+	assert(sp_cassian.animation == "battle_idle Southeast_right", "General Cassian em BatalhaVila deve usar battle_idle Southeast_right")
 	var h_lucas: float = 207.0 * sp_lucas.pixel_size
 	var h_davi: float = 232.0 * sp_davi.pixel_size
-	var h_cassian: float = 206.0 * sp_cassian.pixel_size
+	var h_cassian: float = 231.0 * sp_cassian.pixel_size
 	assert(h_cassian > h_lucas and h_cassian > h_davi, "General Cassian deve ser visualmente maior que os herois")
 	assert(h_cassian >= 1.90 and h_cassian <= 2.05, "Cassian deve ter altura proporcional de chefe (~1.95m)")
 	assert(h_lucas >= 1.65 and h_lucas <= 1.78, "Lucas deve ter altura de ~1.72m")

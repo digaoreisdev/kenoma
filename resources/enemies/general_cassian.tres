@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_nwl0i"]
+[ext_resource type="SpriteFrames" uid="uid://d13k5v2c607vq" path="res://autosprite_imported/General_Cassian_Battle/General_Cassian_Battle_frames.tres" id="2_battle_frames"]
 
 [resource]
 script = ExtResource("1_nwl0i")
@@ -13,6 +14,7 @@ estabilidade_atual = 120
 strength = 20
 defense = 14
 agility = 13
+sprite_frames = ExtResource("2_battle_frames")
 exp_recompensa = 350
 ouro_recompensa = 200
 is_boss = true

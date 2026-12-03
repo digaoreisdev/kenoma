@@ -490,8 +490,8 @@ func _criar_sprite_inimigo(e: Dictionary, idx: int) -> void:
 	var frames: SpriteFrames = e.get("sprite_frames") as SpriteFrames
 	var is_boss: bool = str(e.get("name", "")).contains("Cassian") or e.get("is_boss", false)
 	if frames == null:
-		const CASSIAN_COMBAT_PATH: String = "res://autosprite_imported/General_Cassian1/General_Cassian1_frames.tres"
-		const CASSIAN_PATH: String = "res://assets/art/characters/heroes/cassian/General_Cassian_frames.tres"
+		const CASSIAN_COMBAT_PATH: String = "res://autosprite_imported/General_Cassian_Battle/General_Cassian_Battle_frames.tres"
+		const CASSIAN_PATH: String = "res://autosprite_imported/General_Cassian/General_Cassian_frames.tres"
 		if ResourceLoader.exists(CASSIAN_COMBAT_PATH):
 			frames = load(CASSIAN_COMBAT_PATH) as SpriteFrames
 		elif ResourceLoader.exists(CASSIAN_PATH):
@@ -550,22 +550,45 @@ func _tocar_idle_aliado(sprite: AnimatedSprite2D, c_id: String) -> void:
 func _tocar_idle_inimigo(sprite: AnimatedSprite2D) -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
-	var anim: String = "iso_idle_southeast_right"
-	if not sprite.sprite_frames.has_animation(anim):
-		anim = "iso_idle_right_right"
-	if not sprite.sprite_frames.has_animation(anim):
-		var anims: PackedStringArray = sprite.sprite_frames.get_animation_names()
-		for a: String in anims:
+	var candidatos: Array[String] = [
+		"battle_idle Southeast_right",
+		"battle_idle Right_right",
+		"iso_idle_southeast_right",
+		"iso_idle_right_right"
+	]
+	var anim: String = _escolher_primeira_anim_valida(sprite.sprite_frames, candidatos)
+	if anim.is_empty():
+		for a: String in sprite.sprite_frames.get_animation_names():
 			if a.to_lower().contains("idle"):
 				anim = a
 				break
-	if anim.is_empty() or not sprite.sprite_frames.has_animation(anim):
-		for fallback: String in ["iso_walk_southeast_right", "iso_walk_right_right", "Walk Southeast_right", "Walk Right_right"]:
-			if sprite.sprite_frames.has_animation(fallback):
-				anim = fallback
-				break
-	if not anim.is_empty() and sprite.sprite_frames.has_animation(anim):
-		sprite.play(anim)
+	if anim.is_empty():
+		var fallbacks: Array[String] = ["iso_walk_southeast_right", "iso_walk_right_right", "Walk Southeast_right", "Walk Right_right"]
+		anim = _escolher_primeira_anim_valida(sprite.sprite_frames, fallbacks)
+	if not anim.is_empty():
+		_tocar_anim_ancorada_2d(sprite, anim, true)
+
+
+func _escolher_primeira_anim_valida(frames: SpriteFrames, candidatos: Array[String]) -> String:
+	if frames == null:
+		return ""
+	for nome: String in candidatos:
+		if frames.has_animation(nome):
+			return nome
+	return ""
+
+
+func _tocar_anim_ancorada_2d(sprite: AnimatedSprite2D, anim: String, em_loop: bool) -> float:
+	if sprite == null or sprite.sprite_frames == null or anim.is_empty():
+		return 0.40
+	if not sprite.sprite_frames.has_animation(anim):
+		return 0.40
+	sprite.sprite_frames.set_animation_loop(anim, em_loop)
+	sprite.play(anim)
+	sprite.offset = Vector2(0.0, -_medir_distancia_pes(sprite))
+	var fps: float = maxf(float(sprite.sprite_frames.get_animation_speed(anim)), 1.0)
+	var qtd: int = maxi(sprite.sprite_frames.get_frame_count(anim), 1)
+	return float(qtd) / fps
 
 
 func _obter_sprite_combatente(c_id: String) -> AnimatedSprite2D:
@@ -712,14 +735,89 @@ func _executar_ataque_melee_boss(actor_id: String, target_id: String) -> void:
 		return
 	var orig: Vector2 = atk.position
 	var linha_y: float = _obter_y_local_alvo(atk, tgt, orig.y)
-	var contato_x: float = _obter_x_local_contato(atk, tgt, -50.0, orig.x + 160.0)
-	var anim: String = _obter_nome_anim_ataque(atk.sprite_frames, actor_id)
+	var contato_x: float = _obter_x_local_contato(atk, tgt, -55.0, orig.x + 180.0)
+	var anim_ida: String = _obter_anim_corrida_ida_inimigo(atk.sprite_frames)
+	var anim_golpe: String = _obter_anim_especial_inimigo(atk.sprite_frames, actor_id)
+	var anim_volta: String = _obter_anim_corrida_volta_inimigo(atk.sprite_frames)
+	_animar_sequencia_ataque_boss(atk, orig, Vector2(contato_x, linha_y), anim_ida, anim_golpe, anim_volta, actor_id, target_id)
+
+
+func _animar_sequencia_ataque_boss(atk: AnimatedSprite2D, orig: Vector2, destino: Vector2, anim_ida: String, anim_golpe: String, anim_volta: String, actor_id: String, target_id: String) -> void:
+	restaurar_escala_base(atk)
+	if not anim_ida.is_empty():
+		_tocar_anim_ancorada_2d(atk, anim_ida, true)
 	var tw: Tween = create_tween()
-	if not is_equal_approx(orig.y, linha_y):
-		tw.tween_property(atk, "position", Vector2(orig.x, linha_y), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_interval(0.04)
-	tw.tween_property(atk, "position", Vector2(contato_x, linha_y), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_adicionar_impacto_e_retorno(tw, atk, anim, target_id, orig, actor_id, false)
+	if not is_equal_approx(orig.y, destino.y):
+		tw.tween_property(atk, "position", Vector2(orig.x, destino.y), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(atk, "position", destino, 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var dur_golpe: float = _calcular_duracao_golpe(atk.sprite_frames, anim_golpe)
+	tw.tween_callback(func() -> void: _executar_impacto_especial_boss(atk, anim_golpe, target_id))
+	tw.tween_interval(dur_golpe)
+	tw.tween_callback(func() -> void: _iniciar_corrida_retorno_boss(atk, anim_volta))
+	tw.tween_property(atk, "position", orig, 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		_restaurar_idle(atk, actor_id, false)
+		_finalizar_acao_cena()
+	)
+
+
+func _executar_impacto_especial_boss(atk: AnimatedSprite2D, anim_golpe: String, target_id: String) -> void:
+	if atk != null:
+		if not anim_golpe.begins_with("Logsword_atack") and not anim_golpe.begins_with("longsword_atack"):
+			aplicar_escala_ataque(atk)
+		else:
+			restaurar_escala_base(atk)
+		_tocar_anim_ancorada_2d(atk, anim_golpe, false)
+	_tocar_reacao_alvo(target_id)
+	_aplicar_tremor_impacto()
+
+
+func _iniciar_corrida_retorno_boss(atk: AnimatedSprite2D, anim_volta: String) -> void:
+	if atk == null:
+		return
+	restaurar_escala_base(atk)
+	if not anim_volta.is_empty():
+		_tocar_anim_ancorada_2d(atk, anim_volta, true)
+
+
+func _calcular_duracao_golpe(frames: SpriteFrames, anim: String) -> float:
+	if frames == null or anim.is_empty() or not frames.has_animation(anim):
+		return 0.45
+	var fps: float = maxf(float(frames.get_animation_speed(anim)), 1.0)
+	var qtd: int = maxi(frames.get_frame_count(anim), 1)
+	return clampf(float(qtd) / fps, 0.40, 1.45)
+
+
+func _obter_anim_corrida_ida_inimigo(frames: SpriteFrames) -> String:
+	var candidatos: Array[String] = [
+		"longsword_atack Southeast_right",
+		"longsword_atack Right_right",
+		"iso_walk_southeast_right",
+		"iso_walk_right_right"
+	]
+	return _escolher_primeira_anim_valida(frames, candidatos)
+
+
+func _obter_anim_corrida_volta_inimigo(frames: SpriteFrames) -> String:
+	var candidatos: Array[String] = [
+		"longsword_atack Northwest_right",
+		"longsword_atack Left_right",
+		"longsword_atack Southwest_right",
+		"Walk Northwest_right",
+		"Walk Left_right"
+	]
+	return _escolher_primeira_anim_valida(frames, candidatos)
+
+
+func _obter_anim_especial_inimigo(frames: SpriteFrames, actor_id: String) -> String:
+	var candidatos: Array[String] = [
+		"Logsword_atack_especial Southeast_right",
+		"Logsword_atack_especial Right_right"
+	]
+	var especial: String = _escolher_primeira_anim_valida(frames, candidatos)
+	if not especial.is_empty():
+		return especial
+	return _obter_nome_anim_ataque(frames, actor_id)
 
 
 func _executar_passo_ataque_tween(actor_id: String, target_id: String) -> void:
@@ -852,7 +950,19 @@ func _obter_nome_anim_ataque(frames: SpriteFrames, actor_id: String) -> String:
 		for pref: String in ["Cast Southwest_right", "Cast Left_right", "Throw Left_right", "Cast Right_right"]:
 			if frames.has_animation(pref):
 				return pref
-	for pref: String in ["Attack Southeast_right", "Attack Right_right", "Attack Northeast_right", "Attack Down_right", "Attack Up_right", "Attack Left_right"]:
+	var ataques_cassian: Array[String] = [
+		"Logsword_atack_especial Southeast_right",
+		"Logsword_atack_especial Right_right",
+		"longsword_atack Southeast_right",
+		"longsword_atack Right_right",
+		"Attack Southeast_right",
+		"Attack Right_right",
+		"Attack Northeast_right",
+		"Attack Down_right",
+		"Attack Up_right",
+		"Attack Left_right"
+	]
+	for pref: String in ataques_cassian:
 		if frames.has_animation(pref):
 			return pref
 	for n: String in frames.get_animation_names():

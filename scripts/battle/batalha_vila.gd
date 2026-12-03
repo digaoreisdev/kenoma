@@ -5,7 +5,7 @@ extends Node3D
 ## Cena 3D de Batalha na Vila com Terreno Procedural (BatalhaVila.tscn).
 ## Utiliza TerrenoBatalha, câmera perspectiva em FOV 30, sol dourado e sprites proporcionais.
 
-const CAMINHO_CASSIAN_FRAMES: String = "res://autosprite_imported/General_Cassian1/General_Cassian1_frames.tres"
+const CAMINHO_CASSIAN_FRAMES: String = "res://autosprite_imported/General_Cassian_Battle/General_Cassian_Battle_frames.tres"
 const CAMINHO_LUCAS_FRAMES: String = "res://assets/art/characters/heroes/lucas/player_frames.tres"
 const CAMINHO_DAVI_FRAMES: String = "res://assets/art/characters/heroes/davi/Davi_Reis_frames.tres"
 const TATICAS: Array[String] = ["LINHA_2X2", "LOSANGO", "VANGUARDA_3X1", "RETAGUARDA_1X3"]
@@ -129,7 +129,7 @@ func _montar_container_inimigos() -> void:
 		container_inimigos.name = "EnemyContainer3D"
 		add_child(container_inimigos)
 	var sp_cassian: AnimatedSprite3D = _obter_ou_criar_sprite(container_inimigos, "general_cassian", CAMINHO_CASSIAN_FRAMES)
-	_calibrar_corpo_personagem(sp_cassian, 1.95, 206.0, -88.0)
+	_calibrar_corpo_personagem(sp_cassian, 1.95, 231.0, -10.0)
 	_posicionar_sprite(sp_cassian, -6.0, 4.0)
 	inimigos_sprites.append(sp_cassian)
 
@@ -158,8 +158,9 @@ func _tocar_anim_inicial(sp: AnimatedSprite3D, id_c: String) -> void:
 	if id_c == "davi":
 		anim = "Idle Southwest_right"
 	elif id_c == "general_cassian":
-		anim = "iso_idle_southeast_right"
+		anim = "battle_idle Southeast_right" if sp.sprite_frames.has_animation("battle_idle Southeast_right") else "iso_idle_southeast_right"
 	if sp.sprite_frames.has_animation(anim):
+		sp.sprite_frames.set_animation_loop(anim, true)
 		sp.play(anim)
 
 
@@ -236,23 +237,41 @@ func aplicar_formacao(nome_tatica: String) -> void:
 func executar_investida() -> void:
 	if _em_ataque or herois_sprites.is_empty() or inimigos_sprites.is_empty():
 		return
-	var atacante: AnimatedSprite3D = herois_sprites[0]
-	var alvo: AnimatedSprite3D = inimigos_sprites[0]
-	var pos_origem: Vector3 = atacante.position
-	var pos_impacto: Vector3 = alvo.position + Vector3(1.5, 0.0, 0.0)
+	var cassian: AnimatedSprite3D = inimigos_sprites[0]
+	var alvo: AnimatedSprite3D = herois_sprites[0]
+	var pos_origem: Vector3 = cassian.position
+	var pos_impacto: Vector3 = alvo.position + Vector3(-1.5, 0.0, 0.0)
 	_em_ataque = true
+	_tocar_anim_cassian_vila(cassian, "longsword_atack Southeast_right", true)
 	var tw: Tween = create_tween()
-	tw.tween_property(atacante, "position", pos_impacto, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cassian, "position", pos_impacto, 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void: _tocar_anim_cassian_vila(cassian, "Logsword_atack_especial Southeast_right", false))
 	tw.tween_property(alvo, "modulate", Color(1.0, 0.35, 0.35), 0.12)
 	tw.tween_property(alvo, "modulate", Color.WHITE, 0.12)
+	tw.tween_interval(1.08)
+	tw.tween_callback(func() -> void: _tocar_anim_cassian_vila(cassian, "longsword_atack Northwest_right", true))
+	tw.tween_property(cassian, "position", pos_origem, 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void:
-		if alvo.sprite_frames != null and alvo.sprite_frames.has_animation("Attack Southeast_right"):
-			alvo.play("Attack Southeast_right")
+		_tocar_anim_cassian_vila(cassian, "battle_idle Southeast_right", true)
+		_em_ataque = false
 	)
-	tw.tween_interval(0.40)
-	tw.tween_callback(func() -> void: _tocar_anim_inicial(alvo, "general_cassian"))
-	tw.tween_property(atacante, "position", pos_origem, 0.28).set_trans(Tween.TRANS_QUAD)
-	tw.tween_callback(func() -> void: _em_ataque = false)
+
+
+func _tocar_anim_cassian_vila(sp: AnimatedSprite3D, anim: String, em_loop: bool) -> void:
+	if sp == null or sp.sprite_frames == null or not sp.sprite_frames.has_animation(anim):
+		return
+	sp.sprite_frames.set_animation_loop(anim, em_loop)
+	sp.play(anim)
+	var tex: Texture2D = sp.sprite_frames.get_frame_texture(anim, 0)
+	if tex == null:
+		return
+	var w_tex: float = float(tex.get_width())
+	var h_tex: float = float(tex.get_height())
+	var img: Image = tex.get_image()
+	var pad_base: float = 10.0
+	if img != null and not img.is_empty():
+		pad_base = h_tex - float(img.get_used_rect().end.y)
+	sp.offset = Vector2(-w_tex * 0.5, -pad_base)
 
 
 func _criar_hud() -> void:

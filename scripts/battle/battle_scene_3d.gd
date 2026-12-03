@@ -4,7 +4,7 @@ extends Node3D
 
 ## Cena 3D isolada com o pátio original do Meshy (patio_vila_baltazar.glb), os 3 combatentes e movimentações de câmera.
 
-const CAMINHO_CASSIAN_FRAMES: String = "res://autosprite_imported/General_Cassian1/General_Cassian1_frames.tres"
+const CAMINHO_CASSIAN_FRAMES: String = "res://autosprite_imported/General_Cassian_Battle/General_Cassian_Battle_frames.tres"
 const TATICAS: Array[String] = ["LINHA_2X2", "LOSANGO", "VANGUARDA_3X1", "RETAGUARDA_1X3", "MEIA_LUA"]
 
 @export var terrain: ArenaTerrain = null
@@ -211,7 +211,7 @@ func _escolher_anim_idle(frames: SpriteFrames, id_comb: String) -> String:
 	if id_comb == "davi":
 		candidatos = ["Idle Southwest_right", "Idle Left_right", "Idle West_right"]
 	elif id_comb == "general_cassian":
-		candidatos = ["iso_idle_southeast_right", "iso_idle_right_right", "Idle Southeast_right"]
+		candidatos = ["battle_idle Southeast_right", "battle_idle Right_right", "iso_idle_southeast_right", "iso_idle_right_right", "Idle Southeast_right"]
 	for c: String in candidatos:
 		if frames.has_animation(c):
 			return c
@@ -226,7 +226,7 @@ func _escolher_anim_ataque(frames: SpriteFrames, id_comb: String) -> String:
 	if id_comb == "davi":
 		candidatos = ["Punch Southwest_right", "Punch Left_right"]
 	elif id_comb == "general_cassian":
-		candidatos = ["Attack Southeast_right", "Attack Right_right"]
+		candidatos = ["Logsword_atack_especial Southeast_right", "Logsword_atack_especial Right_right", "longsword_atack Southeast_right", "Attack Southeast_right", "Attack Right_right"]
 	for c: String in candidatos:
 		if frames.has_animation(c):
 			return c
@@ -237,12 +237,40 @@ func _calibrar_pivo_e_tamanho_3d(sp: AnimatedSprite3D, is_boss: bool) -> void:
 	var tex: Texture2D = null
 	if sp.sprite_frames != null and sp.sprite_frames.has_animation(sp.animation):
 		tex = sp.sprite_frames.get_frame_texture(sp.animation, 0)
-	var h_tex: float = float(tex.get_height()) if tex != null else 300.0
-	var w_tex: float = float(tex.get_width()) if tex != null else 200.0
+	var h_corpo: float = 231.0 if is_boss else 210.0
+	var img: Image = tex.get_image() if tex != null else null
+	if img != null and not img.is_empty():
+		var rect: Rect2i = img.get_used_rect()
+		h_corpo = maxf(float(rect.size.y), 32.0)
 	sp.centered = false
-	sp.offset = Vector2(-w_tex * 0.5, 0.0)
-	var alvo_metros: float = 1.85 if is_boss else 1.65
-	sp.pixel_size = alvo_metros / maxf(32.0, h_tex)
+	var alvo_metros: float = 1.95 if is_boss else 1.70
+	sp.pixel_size = alvo_metros / h_corpo
+	_ajustar_offset_anim_3d(sp)
+
+
+func _ajustar_offset_anim_3d(sp: AnimatedSprite3D) -> void:
+	if sp == null or sp.sprite_frames == null or not sp.sprite_frames.has_animation(sp.animation):
+		return
+	var tex: Texture2D = sp.sprite_frames.get_frame_texture(sp.animation, 0)
+	if tex == null:
+		return
+	var w_tex: float = float(tex.get_width())
+	var h_tex: float = float(tex.get_height())
+	var img: Image = tex.get_image()
+	var pad_base: float = 0.0
+	if img != null and not img.is_empty():
+		pad_base = h_tex - float(img.get_used_rect().end.y)
+	sp.offset = Vector2(-w_tex * 0.5, -pad_base)
+
+
+func _tocar_anim_3d(sp: AnimatedSprite3D, anim: String, em_loop: bool) -> float:
+	if sp == null or sp.sprite_frames == null or anim.is_empty() or not sp.sprite_frames.has_animation(anim):
+		return 0.45
+	sp.sprite_frames.set_animation_loop(anim, em_loop)
+	sp.play(anim)
+	_ajustar_offset_anim_3d(sp)
+	var fps: float = maxf(float(sp.sprite_frames.get_animation_speed(anim)), 1.0)
+	return clampf(float(maxi(sp.sprite_frames.get_frame_count(anim), 1)) / fps, 0.40, 1.45)
 
 
 func aplicar_formacao_3d(nome_tatica: String, animar: bool = true) -> void:
@@ -309,28 +337,27 @@ func _atualizar_posicao_camera(animar: bool) -> void:
 func executar_investida_exemplo() -> void:
 	if _em_animacao_ataque or herois_sprites.is_empty() or inimigos_sprites.is_empty():
 		return
-	var atacante: AnimatedSprite3D = herois_sprites[0]
-	var alvo: AnimatedSprite3D = inimigos_sprites[0]
-	var pos_origem: Vector3 = atacante.position
-	var pos_impacto: Vector3 = alvo.position + Vector3(1.3, 0.0, 0.0)
-	var anim_atk_h: String = _escolher_anim_ataque(atacante.sprite_frames, "lucas")
-	var anim_idle_h: String = _escolher_anim_idle(atacante.sprite_frames, "lucas")
-	var anim_atk_i: String = _escolher_anim_ataque(alvo.sprite_frames, "general_cassian")
-	var anim_idle_i: String = _escolher_anim_idle(alvo.sprite_frames, "general_cassian")
+	var cassian: AnimatedSprite3D = inimigos_sprites[0]
+	var alvo: AnimatedSprite3D = herois_sprites[0]
+	var pos_origem: Vector3 = cassian.position
+	var pos_impacto: Vector3 = alvo.position + Vector3(-1.3, 0.0, 0.0)
+	var anim_golpe: String = _escolher_anim_ataque(cassian.sprite_frames, "general_cassian")
+	var anim_idle: String = _escolher_anim_idle(cassian.sprite_frames, "general_cassian")
 	_em_animacao_ataque = true
+	_tocar_anim_3d(cassian, "longsword_atack Southeast_right", true)
+	var dur_golpe: float = 1.33
 	var tw: Tween = create_tween()
-	tw.tween_property(atacante, "position", pos_impacto, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func() -> void: atacante.play(anim_atk_h))
+	tw.tween_property(cassian, "position", pos_impacto, 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void: _tocar_anim_3d(cassian, anim_golpe, false))
 	tw.tween_property(alvo, "modulate", Color(1.0, 0.3, 0.3), 0.12)
 	tw.tween_property(alvo, "modulate", Color.WHITE, 0.12)
-	tw.tween_callback(func() -> void: alvo.play(anim_atk_i))
-	tw.tween_interval(0.40)
+	tw.tween_interval(maxf(dur_golpe - 0.24, 0.25))
+	tw.tween_callback(func() -> void: _tocar_anim_3d(cassian, "longsword_atack Northwest_right", true))
+	tw.tween_property(cassian, "position", pos_origem, 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void:
-		alvo.play(anim_idle_i)
-		atacante.play(anim_idle_h)
+		_tocar_anim_3d(cassian, anim_idle, true)
+		_em_animacao_ataque = false
 	)
-	tw.tween_property(atacante, "position", pos_origem, 0.25).set_trans(Tween.TRANS_QUAD)
-	tw.tween_callback(func() -> void: _em_animacao_ataque = false)
 
 
 func _criar_hud_instrucoes() -> void:

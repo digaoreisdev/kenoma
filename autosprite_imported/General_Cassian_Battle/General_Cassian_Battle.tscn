@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://y7hpttm1j720"]
+
+[ext_resource type="SpriteFrames" uid="uid://d13k5v2c607vq" path="res://autosprite_imported/General_Cassian_Battle/General_Cassian_Battle_frames.tres" id="1_2mkpj"]
+
+[node name="General_Cassian_Battle" type="AnimatedSprite2D" unique_id=1606897386]
+texture_filter = 1
+sprite_frames = ExtResource("1_2mkpj")
+animation = &"Logsword_atack_especial Northwest_right"
+autoplay = "Logsword_atack_especial Northwest_right"
