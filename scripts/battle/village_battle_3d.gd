@@ -309,21 +309,21 @@ func _aplicar_preset_camera(indice: int, animar: bool) -> void:
 	if camera_3d == null:
 		return
 	indice_camera = posmod(indice, NOMES_CAMERAS.size())
-	var pos_alvo: Vector3 = Vector3(0.0, 3.0, 10.5)
-	var olhar_para: Vector3 = Vector3(0.0, 0.9, 0.2)
-	var fov_alvo: float = 34.0
+	var pos_alvo: Vector3 = Vector3(0.0, 4.6, 15.5)
+	var olhar_para: Vector3 = Vector3(0.0, 1.0, -0.5)
+	var fov_alvo: float = 38.0
 	if indice_camera == 1:
-		pos_alvo = Vector3(-1.8, 1.85, 5.6)
+		pos_alvo = Vector3(-1.4, 2.2, 7.2)
 		olhar_para = Vector3(-3.5, 0.95, 1.0)
-		fov_alvo = 28.0
+		fov_alvo = 30.0
 	elif indice_camera == 2:
-		pos_alvo = Vector3(2.2, 1.95, 6.0)
+		pos_alvo = Vector3(1.8, 2.3, 7.6)
 		olhar_para = Vector3(4.0, 0.95, 0.9)
-		fov_alvo = 28.0
+		fov_alvo = 30.0
 	elif indice_camera == 3:
-		pos_alvo = Vector3(0.0, 2.2, 7.6)
+		pos_alvo = Vector3(0.0, 2.8, 10.2)
 		olhar_para = Vector3(0.0, 0.95, 1.0)
-		fov_alvo = 32.0
+		fov_alvo = 34.0
 	_mover_camera_para(pos_alvo, olhar_para, fov_alvo, animar)
 	_atualizar_texto_hud()
 
