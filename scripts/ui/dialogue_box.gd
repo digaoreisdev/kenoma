@@ -8,11 +8,11 @@ signal dialogue_completed
 
 @export var text_speed: float = 0.025
 
-const LUCAS_PORTRAITS: Dictionary = {
-	"neutral": preload("res://assets/art/portraits/lucas/lucas_neutral.png"),
-	"serious": preload("res://assets/art/portraits/lucas/lucas_serious.png"),
-	"shock": preload("res://assets/art/portraits/lucas/lucas_shock.png"),
-	"confident": preload("res://assets/art/portraits/lucas/lucas_confident.png"),
+const LUCAS_PORTRAIT_PATHS: Dictionary = {
+	"neutral": "res://assets/art/portraits/lucas/lucas_neutral.png",
+	"serious": "res://assets/art/portraits/lucas/lucas_serious.png",
+	"shock": "res://assets/art/portraits/lucas/lucas_shock.png",
+	"confident": "res://assets/art/portraits/lucas/lucas_confident.png",
 }
 
 var _lines: Array[DialogueLine] = []
@@ -93,8 +93,10 @@ static func get_portrait_by_expression(expr: String) -> Texture2D:
 	var key: String = expr.strip_edges().to_lower()
 	if key.is_empty():
 		return null
-	if LUCAS_PORTRAITS.has(key):
-		return LUCAS_PORTRAITS[key] as Texture2D
+	if LUCAS_PORTRAIT_PATHS.has(key):
+		var mapped_path: String = LUCAS_PORTRAIT_PATHS[key]
+		if ResourceLoader.exists(mapped_path):
+			return load(mapped_path) as Texture2D
 	var path_lucas: String = "res://assets/art/portraits/lucas/lucas_" + key + ".png"
 	if ResourceLoader.exists(path_lucas):
 		return load(path_lucas) as Texture2D

@@ -1024,7 +1024,7 @@ static func test_battle_scene_3d_sprites_and_medieval_building() -> bool:
 	var sp_lucas: AnimatedSprite3D = cena.herois_sprites[0]
 	var sp_davi: AnimatedSprite3D = cena.herois_sprites[1]
 	var sp_cassian: AnimatedSprite3D = cena.inimigos_sprites[0]
-	assert(sp_lucas.animation == "idle_down_left" or sp_lucas.animation == "idle_left", "Lucas deve usar sprite parado")
+	assert(sp_lucas.animation == "Idle Southwest_right" or sp_lucas.animation == "Idle Left_right" or sp_lucas.animation == "idle_down_left" or sp_lucas.animation == "idle_left", "Lucas deve usar sprite parado")
 	assert(sp_davi.animation == "Idle Southwest_right" or sp_davi.animation == "Idle Left_right", "Davi deve usar sprite parado")
 	assert(sp_cassian.animation == "battle_idle Southeast_right", "General Cassian deve usar battle_idle Southeast_right")
 	var anim_espada: String = cena._escolher_anim_ataque(sp_cassian.sprite_frames, "general_cassian")
@@ -1084,9 +1084,10 @@ static func test_village_battle_3d_combatants_and_cassian_choreography() -> bool
 	cena._ready()
 	assert(cena.sprite_lucas != null and cena.sprite_lucas.sprite_frames != null, "Lucas deve existir em VillageBattle3D com SpriteFrames")
 	assert(cena.sprite_davi != null and cena.sprite_davi.sprite_frames != null, "Davi deve existir em VillageBattle3D com SpriteFrames")
+	assert(cena.sprite_ayla != null and cena.sprite_ayla.sprite_frames != null, "Ayla deve existir em VillageBattle3D com SpriteFrames")
 	assert(cena.sprite_cassian != null and cena.sprite_cassian.sprite_frames != null, "General Cassian deve existir em VillageBattle3D com SpriteFrames")
 	assert(cena.sprite_cassian.position.x < 0.0, "General Cassian deve estar no lado esquerdo da praca")
-	assert(cena.sprite_lucas.position.x > 0.0 and cena.sprite_davi.position.x > 0.0, "Lucas e Davi devem estar no lado direito")
+	assert(cena.sprite_lucas.position.x > 0.0 and cena.sprite_davi.position.x > 0.0 and cena.sprite_ayla.position.x > 0.0, "Lucas, Davi e Ayla devem estar no lado direito")
 	assert(cena.sprite_cassian.animation == "battle_idle Southeast_right", "General Cassian deve iniciar em battle_idle Southeast_right")
 	assert(cena.sprite_cassian.get_node_or_null("SombraContato") != null, "SombraContato deve existir sob o General Cassian")
 	cena.tocar_animacao_ancorada(cena.sprite_cassian, "longsword_atack Southeast_right", true)

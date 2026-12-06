@@ -154,10 +154,8 @@ func _obter_ou_criar_sprite(pai: Node3D, nome_sp: String, caminho_frames: String
 func _tocar_anim_inicial(sp: AnimatedSprite3D, id_c: String) -> void:
 	if sp.sprite_frames == null:
 		return
-	var anim: String = "idle_down_left"
-	if id_c == "davi":
-		anim = "Idle Southwest_right"
-	elif id_c == "general_cassian":
+	var anim: String = "Idle Southwest_right" if sp.sprite_frames.has_animation("Idle Southwest_right") else "idle_down_left"
+	if id_c == "general_cassian":
 		anim = "battle_idle Southeast_right" if sp.sprite_frames.has_animation("battle_idle Southeast_right") else "iso_idle_southeast_right"
 	if sp.sprite_frames.has_animation(anim):
 		sp.sprite_frames.set_animation_loop(anim, true)

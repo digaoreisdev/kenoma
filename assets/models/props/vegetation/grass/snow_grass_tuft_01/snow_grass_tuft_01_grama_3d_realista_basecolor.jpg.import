@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhott5gl8uovc"
-path="res://.godot/imported/snow_grass_tuft_01_grama_3d_realista_basecolor.jpg-81d89442b75b3229ae0c9065615d269c.ctex"
+path.s3tc="res://.godot/imported/snow_grass_tuft_01_grama_3d_realista_basecolor.jpg-81d89442b75b3229ae0c9065615d269c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "64a565eb7a9b5a2619a3366e14f1608f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/vegetation/grass/snow_grass_tuft_01/snow_grass_tuft_01_grama_3d_realista_basecolor.jpg"
-dest_files=["res://.godot/imported/snow_grass_tuft_01_grama_3d_realista_basecolor.jpg-81d89442b75b3229ae0c9065615d269c.ctex"]
+dest_files=["res://.godot/imported/snow_grass_tuft_01_grama_3d_realista_basecolor.jpg-81d89442b75b3229ae0c9065615d269c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

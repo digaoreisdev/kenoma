@@ -8,6 +8,7 @@ extends Node3D
 
 const CAMINHO_LUCAS_FRAMES: String = "res://assets/art/characters/heroes/lucas/player_frames.tres"
 const CAMINHO_DAVI_FRAMES: String = "res://assets/art/characters/heroes/davi/Davi_Reis_frames.tres"
+const CAMINHO_AYLA_FRAMES: String = "res://assets/art/characters/heroes/ayla/Ayla_frames.tres"
 const CAMINHO_CASSIAN_BATTLE: String = "res://autosprite_imported/General_Cassian_Battle/General_Cassian_Battle_frames.tres"
 const CAMINHO_CASSIAN_BASE: String = "res://autosprite_imported/General_Cassian/General_Cassian_frames.tres"
 const NOMES_CAMERAS: Array[String] = ["Panorâmica Eiyuden", "Close General Cassian", "Close Heróis", "Duelo Central"]
@@ -22,6 +23,7 @@ const NOMES_FORMACOES: Array[String] = [" Padrão Praça", "Davi na Rocha Elevad
 
 var sprite_lucas: AnimatedSprite3D = null
 var sprite_davi: AnimatedSprite3D = null
+var sprite_ayla: AnimatedSprite3D = null
 var sprite_cassian: AnimatedSprite3D = null
 var label_hud: Label = null
 var indice_camera: int = 0
@@ -63,8 +65,9 @@ func _garantir_combatentes() -> void:
 		combatants_container.name = "Combatants"
 		add_child(combatants_container)
 	var frames_cassian: SpriteFrames = _carregar_frames_cassian()
-	sprite_lucas = _configurar_combatente("Lucas", CAMINHO_LUCAS_FRAMES, "idle_down_left", 1.65, 207.0)
+	sprite_lucas = _configurar_combatente("Lucas", CAMINHO_LUCAS_FRAMES, "Idle Southwest_right", 1.65, 207.0)
 	sprite_davi = _configurar_combatente("Davi", CAMINHO_DAVI_FRAMES, "Idle Southwest_right", 1.62, 232.0)
+	sprite_ayla = _configurar_combatente("Ayla", CAMINHO_AYLA_FRAMES, "Idle Southwest_right", 1.60, 215.0)
 	sprite_cassian = _configurar_combatente_frames("GeneralCassian", frames_cassian, "battle_idle Southeast_right", 1.88, 231.0)
 	aplicar_formacao_3d(indice_formacao, false)
 	_posicionar_em_slot(sprite_cassian, "enemy_1", Vector3(-3.5, 0.0, 1.0))
@@ -210,13 +213,17 @@ func aplicar_formacao_3d(indice: int, animar: bool = true) -> void:
 	indice_formacao = posmod(indice, NOMES_FORMACOES.size())
 	var slot_lucas: String = "ally_1"
 	var slot_davi: String = "ally_2"
+	var slot_ayla: String = "ally_3"
 	if indice_formacao == 1:
 		slot_davi = "ally_6"
+		slot_ayla = "ally_2"
 	elif indice_formacao == 2:
 		slot_lucas = "ally_4"
 		slot_davi = "ally_1"
+		slot_ayla = "ally_2"
 	_mover_para_slot(sprite_lucas, slot_lucas, Vector3(3.4, 0.0, 1.5), animar)
 	_mover_para_slot(sprite_davi, slot_davi, Vector3(4.6, 0.0, 0.2), animar)
+	_mover_para_slot(sprite_ayla, slot_ayla, Vector3(5.2, 0.0, 1.8), animar)
 	_atualizar_texto_hud()
 
 
@@ -287,18 +294,20 @@ func executar_ataque_lucas() -> void:
 	var origem: Vector3 = sprite_lucas.position
 	var destino: Vector3 = Vector3(sprite_cassian.position.x + 1.15, 0.0, sprite_cassian.position.z)
 	destino.y = altura_solo_em(destino.x, destino.z)
+	tocar_animacao_ancorada(sprite_lucas, "Walk Southwest_right", true)
 	var tw: Tween = create_tween()
 	tw.tween_method(func(t: float) -> void: _interpolar_no_solo(sprite_lucas, origem, destino, t), 0.0, 1.0, 0.42)
 	tw.tween_callback(func() -> void:
-		tocar_animacao_ancorada(sprite_lucas, "attack_axe_down_left", false)
+		tocar_animacao_ancorada(sprite_lucas, "Attack Southwest_right", false)
 		sprite_cassian.modulate = Color(2.2, 0.35, 0.35, 1.0)
 		create_tween().tween_property(sprite_cassian, "modulate", Color.WHITE, 0.25)
 		_sacudir_camera()
 	)
 	tw.tween_interval(0.55)
+	tw.tween_callback(func() -> void: tocar_animacao_ancorada(sprite_lucas, "iso_walk_northeast_right", true))
 	tw.tween_method(func(t: float) -> void: _interpolar_no_solo(sprite_lucas, destino, origem, t), 0.0, 1.0, 0.42)
 	tw.tween_callback(func() -> void:
-		tocar_animacao_ancorada(sprite_lucas, "idle_down_left", true)
+		tocar_animacao_ancorada(sprite_lucas, "Idle Southwest_right", true)
 		_em_acao = false
 	)
 

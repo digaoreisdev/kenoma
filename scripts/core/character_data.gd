@@ -231,3 +231,18 @@ static func create_default_dai() -> CharacterData:
 	dai.habilidades.append(SkillData.create_lanca_de_eter())
 	return dai
 
+
+static func create_default_ayla() -> CharacterData:
+	var port_p: String = "res://assets/art/portraits/ayla/ayla_neutral.png"
+	var port_tex: Texture2D = load(port_p) as Texture2D if ResourceLoader.exists(port_p) else null
+	var ayla: CharacterData = CharacterData.new("ayla", "Ayla", 1, 100, 100, 50, 50, port_tex, null)
+	var frm_p: String = "res://assets/art/characters/heroes/ayla/Ayla_frames.tres"
+	if ResourceLoader.exists(frm_p):
+		ayla.sprite_frames = load(frm_p) as SpriteFrames
+	ayla.strength = 12
+	ayla.defense = 11
+	ayla.agility = 15
+	ayla.willpower = 12
+	ayla.magic_defense = 12
+	return ayla
+

@@ -53,9 +53,16 @@ func _update_visual_facing() -> void:
 	if animated_sprite == null or animated_sprite.sprite_frames == null:
 		return
 	var dir_str: String = _direction_to_string(current_direction)
-	var anim_name: String = "idle_" + dir_str
-	if animated_sprite.sprite_frames.has_animation(anim_name):
-		animated_sprite.play(anim_name)
+	var candidatos: Array[String] = ["idle_" + dir_str]
+	match current_direction:
+		Direction.DOWN: candidatos.append("iso_idle_down_right")
+		Direction.UP: candidatos.append("iso_idle_up_right")
+		Direction.LEFT: candidatos.append("Idle Left_right")
+		Direction.RIGHT: candidatos.append("iso_idle_right_right")
+	for anim_name: String in candidatos:
+		if animated_sprite.sprite_frames.has_animation(anim_name):
+			animated_sprite.play(anim_name)
+			return
 
 
 func _direction_to_string(dir: Direction) -> String:
@@ -85,7 +92,7 @@ func _get_default_dialogue() -> Array[Dictionary]:
 		{
 			"speaker": "Lucas",
 			"text": "Quem é você? Que lugar é este?",
-			"portrait": preload("res://assets/art/portraits/lucas/lucas_neutral.png")
+			"portrait": load("res://assets/art/portraits/lucas/lucas_neutral.png") if ResourceLoader.exists("res://assets/art/portraits/lucas/lucas_neutral.png") else null
 		},
 		{
 			"speaker": npc_name,

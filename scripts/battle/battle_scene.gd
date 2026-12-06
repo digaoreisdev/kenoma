@@ -534,9 +534,9 @@ func _adicionar_sombra_pe(sprite: AnimatedSprite2D) -> void:
 func _tocar_idle_aliado(sprite: AnimatedSprite2D, c_id: String) -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
-	var anim: String = "idle_down_left"
-	if c_id == "davi":
-		anim = "Idle Southwest_right"
+	var anim: String = "Idle Southwest_right"
+	if not sprite.sprite_frames.has_animation(anim):
+		anim = "idle_down_left"
 	if not sprite.sprite_frames.has_animation(anim):
 		var anims: PackedStringArray = sprite.sprite_frames.get_animation_names()
 		for a: String in anims:
@@ -943,11 +943,11 @@ func _obter_nome_anim_ataque(frames: SpriteFrames, actor_id: String) -> String:
 	if frames == null:
 		return ""
 	if actor_id == "lucas":
-		for pref: String in ["attack_axe_down_left", "attack_axe_left", "attack_axe_down_right"]:
+		for pref: String in ["Attack Southwest_right", "Attack Left_right", "attack_axe_down_left", "attack_axe_left", "attack_axe_down_right"]:
 			if frames.has_animation(pref):
 				return pref
 	if actor_id == "davi":
-		for pref: String in ["Cast Southwest_right", "Cast Left_right", "Throw Left_right", "Cast Right_right"]:
+		for pref: String in ["Attack Southwest_right", "Attack Left_right", "Cast Southwest_right", "Cast Left_right", "Throw Left_right", "Cast Right_right"]:
 			if frames.has_animation(pref):
 				return pref
 	var ataques_cassian: Array[String] = [

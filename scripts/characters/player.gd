@@ -355,8 +355,25 @@ func _update_locomotion_animation() -> void:
 	if animated_sprite != null and animated_sprite.speed_scale != 1.0:
 		animated_sprite.speed_scale = 1.0
 	var prefix: String = "walk" if current_state == State.WALK else "idle"
-	var anim_name: String = prefix + "_" + _direction_to_string(current_direction)
+	var anim_name: String = _resolve_locomotion_anim(prefix, current_direction)
 	_play_raw_animation(anim_name)
+
+
+func _resolve_locomotion_anim(prefix: String, dir: Direction) -> String:
+	var legacy: String = prefix + "_" + _direction_to_string(dir)
+	if animated_sprite != null and animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(legacy):
+		return legacy
+	var is_walk: bool = (prefix == "walk")
+	match dir:
+		Direction.DOWN: return "iso_walk_down_right" if is_walk else "iso_idle_down_right"
+		Direction.UP: return "iso_walk_up_right" if is_walk else "iso_idle_up_right"
+		Direction.RIGHT: return "iso_walk_right_right" if is_walk else "iso_idle_right_right"
+		Direction.DOWN_RIGHT: return "iso_walk_southeast_right" if is_walk else "iso_idle_southeast_right"
+		Direction.UP_RIGHT: return "iso_walk_northeast_right" if is_walk else "iso_idle_northeast_right"
+		Direction.LEFT: return "Walk Left_right" if is_walk else "Idle Left_right"
+		Direction.DOWN_LEFT: return "Walk Southwest_right" if is_walk else "Idle Southwest_right"
+		Direction.UP_LEFT: return "Walk Northwest_right" if is_walk else "Idle Northwest_right"
+		_: return "iso_idle_down_right"
 
 
 func _play_push_animation(dir: Direction) -> void:
@@ -367,7 +384,9 @@ func _play_push_animation(dir: Direction) -> void:
 		if animated_sprite.sprite_frames.has_animation("push_side") and (dir == Direction.LEFT or dir == Direction.RIGHT):
 			target_anim = "push_side"
 		else:
-			return
+			target_anim = _resolve_locomotion_anim("walk", dir)
+			if not animated_sprite.sprite_frames.has_animation(target_anim):
+				return
 	animated_sprite.speed_scale = 1.0
 	if animated_sprite.animation != target_anim:
 		animated_sprite.play(target_anim)
@@ -383,7 +402,9 @@ func _play_pull_animation(dir: Direction) -> void:
 		if animated_sprite.sprite_frames.has_animation("pull_side") and (dir == Direction.LEFT or dir == Direction.RIGHT):
 			target_anim = "pull_side"
 		else:
-			return
+			target_anim = _resolve_locomotion_anim("walk", dir)
+			if not animated_sprite.sprite_frames.has_animation(target_anim):
+				return
 	animated_sprite.speed_scale = 1.0
 	if animated_sprite.animation != target_anim:
 		animated_sprite.play(target_anim)

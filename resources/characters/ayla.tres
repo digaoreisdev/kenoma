@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_data.gd" id="1_char"]
+[ext_resource type="SpriteFrames" path="res://assets/art/characters/heroes/ayla/Ayla_frames.tres" id="2_frames"]
+
+[resource]
+script = ExtResource("1_char")
+character_id = "ayla"
+name = "Ayla"
+current_hp = 100
+max_hp = 100
+current_mp = 50
+max_mp = 50
+pm_atual = 50
+pm_max = 50
+strength = 12
+defense = 11
+agility = 15
+willpower = 12
+magic_defense = 12
+sprite_frames = ExtResource("2_frames")

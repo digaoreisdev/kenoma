@@ -17,7 +17,7 @@ modulate = Color(0.65, 0.9, 0.7, 1)
 position = Vector2(0, -32)
 scale = Vector2(0.25, 0.25)
 sprite_frames = ExtResource("2_player_frames")
-animation = &"idle_down"
+animation = &"iso_idle_down_right"
 autoplay = "idle_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

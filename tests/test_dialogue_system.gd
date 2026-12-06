@@ -174,7 +174,7 @@ static func test_player_walk_lock_on_dialogue(tree: SceneTree = null) -> bool:
 	assert(player.current_state == Player.State.IDLE, "Player must transition to IDLE on force_idle")
 	assert(player.velocity == Vector2.ZERO, "Player velocity must be zeroed")
 	if player.animated_sprite != null:
-		assert(player.animated_sprite.animation.begins_with("idle_"), "Animation must switch to idle")
+		assert("idle" in str(player.animated_sprite.animation).to_lower(), "Animation must switch to idle")
 	
 	if tree != null and tree.root != null:
 		tree.root.remove_child(player)

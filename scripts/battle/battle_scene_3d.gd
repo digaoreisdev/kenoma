@@ -151,6 +151,8 @@ func _obter_frames_heroi(dados: CharacterData) -> SpriteFrames:
 	var caminho: String = "res://assets/art/characters/heroes/lucas/player_frames.tres"
 	if id_c == "davi" or id_c == "dai":
 		caminho = "res://assets/art/characters/heroes/davi/Davi_Reis_frames.tres"
+	elif id_c == "ayla":
+		caminho = "res://assets/art/characters/heroes/ayla/Ayla_frames.tres"
 	return load(caminho) as SpriteFrames if ResourceLoader.exists(caminho) else null
 
 
@@ -207,10 +209,8 @@ func _criar_combatente_sprite3d(id_comb: String, frames: SpriteFrames, is_boss: 
 func _escolher_anim_idle(frames: SpriteFrames, id_comb: String) -> String:
 	if frames == null:
 		return "default"
-	var candidatos: Array[String] = ["idle_down_left", "idle_left", "idle_down"]
-	if id_comb == "davi":
-		candidatos = ["Idle Southwest_right", "Idle Left_right", "Idle West_right"]
-	elif id_comb == "general_cassian":
+	var candidatos: Array[String] = ["Idle Southwest_right", "Idle Left_right", "idle_down_left", "idle_left", "idle_down"]
+	if id_comb == "general_cassian":
 		candidatos = ["battle_idle Southeast_right", "battle_idle Right_right", "iso_idle_southeast_right", "iso_idle_right_right", "Idle Southeast_right"]
 	for c: String in candidatos:
 		if frames.has_animation(c):
@@ -222,9 +222,9 @@ func _escolher_anim_idle(frames: SpriteFrames, id_comb: String) -> String:
 func _escolher_anim_ataque(frames: SpriteFrames, id_comb: String) -> String:
 	if frames == null:
 		return "default"
-	var candidatos: Array[String] = ["attack_left", "attack_down_left"]
+	var candidatos: Array[String] = ["Attack Southwest_right", "Attack Left_right", "attack_left", "attack_down_left"]
 	if id_comb == "davi":
-		candidatos = ["Punch Southwest_right", "Punch Left_right"]
+		candidatos = ["Attack Southwest_right", "Attack Left_right", "Punch Southwest_right", "Punch Left_right"]
 	elif id_comb == "general_cassian":
 		candidatos = ["Logsword_atack_especial Southeast_right", "Logsword_atack_especial Right_right", "longsword_atack Southeast_right", "Attack Southeast_right", "Attack Right_right"]
 	for c: String in candidatos:
